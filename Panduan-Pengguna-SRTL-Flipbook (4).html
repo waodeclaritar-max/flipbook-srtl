@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Panduan Pengguna SRTL – Inspektorat Kabupaten Buton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#13314F;
+    --navy-2:#1C4E80;
+    --navy-3:#2E6DA4;
+    --blue-soft:#A8C8E8;
+    --gold:#B8860B;
+    --gold-bright:#F4C842;
+    --gold-soft:#FBEAB0;
+    --paper:#FBF7EE;
+    --paper-edge:#EFE6D2;
+    --ink:#1A2B3C;
+    --ink-soft:#4A5E72;
+    --green:#1B6B3A;
+    --green-soft:#D4F0DE;
+    --red:#B71C1C;
+    --red-soft:#FEECEC;
+    --purple:#5E35B1;
+    --purple-soft:#EDE3FA;
+    --teal:#00695C;
+    --teal-soft:#D4EFEC;
+    --shadow-deep:rgba(10,28,48,0.45);
+    --font-display:'Fraunces',Georgia,serif;
+    --font-body:'Outfit',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #234c74 0%, transparent 55%),
+      radial-gradient(1000px 800px at 110% 120%, #0c2238 0%, transparent 50%),
+      linear-gradient(160deg,#0d2138 0%,#13314F 45%,#0b1c30 100%);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* subtle grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    width:100%;max-width:1180px;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;margin-bottom:18px;z-index:5;flex-wrap:wrap;
+  }
+  .topbar-brand{display:flex;align-items:center;gap:13px;}
+  .topbar-logo{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;overflow:hidden;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.35),inset 0 0 0 2px var(--gold-bright);
+  }
+  .topbar-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .topbar-txt .t1{font-size:9px;letter-spacing:3px;color:var(--gold-bright);font-weight:700;text-transform:uppercase;}
+  .topbar-txt .t2{font-size:16px;font-weight:700;color:#fff;font-family:var(--font-display);letter-spacing:0.3px;}
+  .topbar-actions{display:flex;gap:9px;}
+  .tb-btn{
+    background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.18);
+    padding:8px 15px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .tb-btn:hover{background:rgba(244,200,66,0.18);border-color:var(--gold-bright);color:var(--gold-bright);}
+
+  /* ===== BOOK STAGE ===== */
+  .stage{
+    width:100%;max-width:1180px;perspective:2600px;z-index:5;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .book{
+    position:relative;width:100%;
+    height:var(--book-h, 620px);
+    transform-style:preserve-3d;
+    transition:height 0.45s ease;
+  }
+
+  /* the stack of pages */
+  .page{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    transform-style:preserve-3d;
+    transform-origin:left center;
+    transition:transform 0.9s cubic-bezier(.3,.0,.2,1);
+    border-radius:6px 14px 14px 6px;
+  }
+  .page.flipped{transform:rotateY(-180deg);}
+
+  /* faces */
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    overflow:hidden;border-radius:6px 14px 14px 6px;
+    background:var(--paper);
+    box-shadow:0 30px 60px -20px var(--shadow-deep);
+  }
+  .face.back{transform:rotateY(180deg);border-radius:14px 6px 6px 14px;}
+
+  /* paper texture + binding shadow */
+  .face::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg, rgba(120,90,30,0.16) 0%, rgba(120,90,30,0.0) 7%),
+      radial-gradient(900px 500px at 100% 0%, rgba(184,134,11,0.05), transparent 60%);
+  }
+  .face.back::before{
+    background:
+      linear-gradient(270deg, rgba(120,90,30,0.16) 0%, rgba(120,90,30,0.0) 7%),
+      radial-gradient(900px 500px at 0% 0%, rgba(184,134,11,0.05), transparent 60%);
+  }
+
+  .sheet{
+    position:absolute;inset:0;padding:36px 46px 50px;display:flex;flex-direction:column;
+    overflow-y:auto;overflow-x:hidden;
+  }
+  .sheet::-webkit-scrollbar{width:6px;}
+  .sheet::-webkit-scrollbar-thumb{background:var(--paper-edge);border-radius:4px;}
+  .face.back .sheet{padding-left:54px;padding-right:46px;}
+
+  /* page number footer */
+  .pg-foot{
+    position:absolute;bottom:14px;left:0;right:0;text-align:center;
+    font-size:10px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:600;
+    opacity:0.7;
+  }
+  .pg-foot .deco{display:inline-block;width:30px;height:1px;background:var(--gold);vertical-align:middle;margin:0 9px;opacity:0.6;}
+
+  /* ===== COVER ===== */
+  .cover{
+    background:
+      radial-gradient(900px 600px at 80% -10%, #2c5d8f 0%, transparent 55%),
+      linear-gradient(155deg,#1C4E80 0%,#13314F 60%,#0d2238 100%);
+    color:#fff;align-items:center;justify-content:center;text-align:center;
+  }
+  .cover::after{
+    content:"";position:absolute;inset:14px;border:1.5px solid rgba(244,200,66,0.45);
+    border-radius:4px 10px 10px 4px;pointer-events:none;
+  }
+  .cover-seal{
+    width:118px;height:118px;border-radius:50%;overflow:hidden;flex-shrink:0;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:26px;
+    box-shadow:0 10px 34px rgba(0,0,0,0.5), inset 0 0 0 4px var(--gold-bright), 0 0 0 1px rgba(0,0,0,0.1);
+    animation:sealIn 1s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cover-seal img{width:100%;height:100%;object-fit:cover;display:block;}
+  @keyframes sealIn{from{transform:scale(.6) rotate(-12deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+  .cover-kicker{font-size:11px;letter-spacing:6px;color:var(--gold-bright);text-transform:uppercase;font-weight:700;margin-bottom:14px;}
+  .cover-title{font-family:var(--font-display);font-weight:900;font-size:clamp(30px,5.4vw,58px);line-height:1.0;letter-spacing:-0.5px;margin-bottom:8px;text-shadow:0 4px 20px rgba(0,0,0,0.4);}
+  .cover-title .acc{color:var(--gold-bright);font-style:italic;}
+  .cover-sub{font-size:clamp(13px,1.6vw,17px);color:var(--blue-soft);max-width:560px;line-height:1.6;margin-bottom:30px;}
+  .cover-sys{
+    display:inline-flex;flex-direction:column;gap:4px;padding:13px 26px;border-radius:10px;
+    background:rgba(0,0,0,0.22);border:1px solid rgba(244,200,66,0.3);
+  }
+  .cover-sys .badge{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--gold-bright);}
+  .cover-sys .name{font-size:12px;color:#dce8f5;}
+  .cover-edition{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.55);text-transform:uppercase;}
+
+  /* ===== GENERIC PAGE HEADERS ===== */
+  .p-kicker{font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--gold);margin-bottom:7px;display:flex;align-items:center;gap:8px;}
+  .p-kicker::before{content:"";width:20px;height:2px;background:var(--gold);display:inline-block;}
+  .p-title{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,3vw,34px);color:var(--navy);line-height:1.06;margin-bottom:6px;letter-spacing:-0.4px;}
+  .p-lead{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:18px;max-width:90%;}
+  hr.rule{border:none;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:0 0 18px;}
+
+  /* TOC */
+  .toc-item{
+    display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:11px;margin-bottom:7px;
+    background:#fff;border:1px solid var(--paper-edge);cursor:pointer;transition:all 0.22s;
+    box-shadow:0 1px 0 rgba(0,0,0,0.02);
+  }
+  .toc-item:hover{transform:translateX(5px);border-color:var(--gold);box-shadow:-4px 6px 18px -8px rgba(184,134,11,0.5);}
+  .toc-ic{width:40px;height:40px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;}
+  .toc-meta{flex:1;}
+  .toc-meta .tt{font-weight:700;font-size:14.5px;color:var(--navy);font-family:var(--font-display);}
+  .toc-meta .ts{font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+  .toc-pg{font-family:var(--font-mono);font-size:12px;color:var(--gold);font-weight:600;}
+
+  /* role hero */
+  .role-hero{display:flex;align-items:center;gap:18px;margin-bottom:16px;}
+  .role-emblem{
+    width:74px;height:74px;border-radius:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:36px;color:#fff;box-shadow:0 10px 24px -8px rgba(0,0,0,0.4);position:relative;
+  }
+  .role-emblem::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid rgba(255,255,255,0.35);}
+  .role-tagwrap{flex:1;}
+  .role-chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:4px 11px;border-radius:20px;margin-bottom:6px;}
+
+  /* info grids */
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:4px 0 14px;font-size:12.5px;}
+  .kv dt{font-weight:700;color:var(--navy);}
+  .kv dd{color:var(--ink-soft);}
+
+  .panel{background:#fff;border:1px solid var(--paper-edge);border-radius:13px;padding:15px 17px;margin-bottom:13px;box-shadow:0 1px 0 rgba(0,0,0,0.02);}
+  .panel-h{font-weight:700;font-size:13px;color:var(--navy);margin-bottom:9px;display:flex;align-items:center;gap:8px;font-family:var(--font-display);}
+  .panel-h .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  ul.feat{list-style:none;display:flex;flex-direction:column;gap:8px;}
+  ul.feat li{position:relative;padding-left:26px;font-size:12.5px;line-height:1.5;color:var(--ink);}
+  ul.feat li::before{content:"";position:absolute;left:4px;top:6px;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);}
+  ul.feat.can li::before{background:var(--green);}
+  ul.feat.cant li::before{background:var(--red);border-radius:50%;transform:none;}
+  ul.feat li b{color:var(--navy);}
+
+  .badge-inline{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--navy);color:var(--gold-bright);letter-spacing:0.5px;}
+
+  .callout{border-radius:11px;padding:12px 15px;font-size:12px;line-height:1.55;display:flex;gap:10px;margin-bottom:12px;}
+  .callout .ci{font-size:18px;flex-shrink:0;line-height:1.2;}
+  .callout.info{background:#EAF2FB;border-left:4px solid var(--navy-2);color:#1b3c5e;}
+  .callout.warn{background:#FFF6E0;border-left:4px solid var(--gold);color:#6b5210;}
+  .callout.good{background:var(--green-soft);border-left:4px solid var(--green);color:#0f4a27;}
+  .callout.note{background:#F1F4F7;border-left:4px solid var(--ink-soft);color:#3a4d60;}
+
+  /* step list */
+  .steps{counter-reset:st;display:flex;flex-direction:column;gap:11px;}
+  .step{position:relative;padding:11px 14px 11px 50px;background:#fff;border:1px solid var(--paper-edge);border-radius:11px;font-size:12.5px;line-height:1.5;}
+  .step::before{counter-increment:st;content:counter(st);position:absolute;left:11px;top:11px;width:27px;height:27px;border-radius:9px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);}
+  .step b{color:var(--navy);}
+  .step.gold::before{background:var(--gold);}
+  .step.green::before{background:var(--green);}
+
+  /* mock login chip */
+  .login-mock{background:linear-gradient(150deg,#1C4E80,#13314F);border-radius:13px;padding:16px;margin-bottom:13px;color:#fff;}
+  .login-tabs{display:flex;gap:5px;background:rgba(255,255,255,0.9);border-radius:9px;padding:4px;margin-bottom:13px;}
+  .login-tab{flex:1;text-align:center;font-size:10.5px;font-weight:700;padding:7px 4px;border-radius:6px;color:var(--navy);}
+  .login-tab.on{background:var(--gold);color:#fff;}
+  .login-field{margin-bottom:9px;}
+  .login-field label{display:block;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--blue-soft);font-weight:700;margin-bottom:4px;}
+  .login-field .inp{background:rgba(255,255,255,0.95);border-radius:7px;padding:8px 11px;font-size:12px;color:var(--ink-soft);display:flex;align-items:center;justify-content:space-between;}
+  .login-go{background:var(--gold);color:#fff;text-align:center;padding:9px;border-radius:8px;font-size:12px;font-weight:700;margin-top:4px;}
+
+  /* comparison table */
+  .cmp{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:12px;background:#fff;border-radius:11px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,0.03);}
+  .cmp th{background:var(--navy);color:#fff;padding:9px 8px;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:0.4px;}
+  .cmp td{padding:8px;border-bottom:1px solid var(--paper-edge);color:var(--ink-soft);vertical-align:top;}
+  .cmp tr:last-child td{border-bottom:none;}
+  .cmp td.role-c{font-weight:700;color:var(--navy);white-space:nowrap;}
+  .yes{color:var(--green);font-weight:700;}
+  .no{color:var(--red);font-weight:700;}
+  .partial{color:var(--gold);font-weight:700;}
+
+  /* tlhp highlight box */
+  .tlhp-box{border:2px dashed var(--green);background:linear-gradient(135deg,#f0faf3,#e3f6ea);border-radius:14px;padding:16px 18px;margin-bottom:14px;position:relative;}
+  .tlhp-box .tag{position:absolute;top:-11px;left:18px;background:var(--green);color:#fff;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:3px 12px;border-radius:20px;}
+
+  /* nav controls */
+  .controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px;z-index:6;flex-wrap:wrap;}
+  .nav-btn{
+    width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(244,200,66,0.5);
+    background:rgba(255,255,255,0.07);color:#fff;font-size:22px;cursor:pointer;transition:all 0.22s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .nav-btn:hover:not(:disabled){background:var(--gold);border-color:var(--gold);transform:scale(1.08);box-shadow:0 8px 22px -6px rgba(244,200,66,0.6);}
+  .nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+  .progress{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:200px;}
+  .progress-bar{width:200px;height:5px;background:rgba(255,255,255,0.14);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width 0.5s ease;border-radius:4px;}
+  .progress-txt{font-size:11px;color:var(--blue-soft);letter-spacing:1px;font-family:var(--font-mono);}
+
+  .dots{display:flex;gap:7px;justify-content:center;margin-top:16px;flex-wrap:wrap;z-index:6;max-width:600px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.2);cursor:pointer;transition:all 0.2s;border:none;padding:0;}
+  .dot:hover{background:rgba(244,200,66,0.6);transform:scale(1.3);}
+  .dot.active{background:var(--gold-bright);width:24px;border-radius:5px;}
+
+  .hint{margin-top:14px;font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:1px;z-index:6;text-align:center;}
+  kbd{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:5px;padding:1px 7px;font-family:var(--font-mono);font-size:10.5px;color:#fff;}
+
+  /* flip-edge gradient shimmer while flipping */
+  .page.flipping .face{box-shadow:0 30px 70px -16px rgba(0,0,0,0.6);}
+
+  /* two-column inside sheet */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .cols-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+  /* mini stat */
+  .ministat{background:#fff;border:1px solid var(--paper-edge);border-radius:11px;padding:12px;text-align:center;}
+  .ministat .v{font-family:var(--font-display);font-weight:900;font-size:24px;line-height:1;}
+  .ministat .l{font-size:10px;color:var(--ink-soft);margin-top:5px;line-height:1.3;}
+
+  /* vertical stepper (compact, measurement-stable) */
+  .vsteps{position:relative;margin-bottom:13px;}
+  .vstep{position:relative;display:flex;gap:13px;align-items:flex-start;padding-left:4px;padding-bottom:14px;}
+  .vstep::before{content:"";position:absolute;left:21px;top:34px;bottom:-4px;width:2px;background:linear-gradient(var(--gold),var(--gold-soft));}
+  .vstep.last{padding-bottom:0;}
+  .vstep.last::before{display:none;}
+  .vs-ic{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid var(--paper-edge);z-index:1;}
+  .vs-tx{padding-top:2px;}
+  .vs-t{font-size:13px;font-weight:700;color:var(--navy);font-family:var(--font-display);line-height:1.2;}
+  .vs-d{font-size:11.5px;color:var(--ink-soft);line-height:1.5;margin-top:3px;}
+
+  /* flow diagram */
+  .flow{display:flex;align-items:stretch;gap:0;margin-bottom:14px;flex-wrap:wrap;}
+  .flow-node{flex:1;min-width:120px;background:#fff;border:1px solid var(--paper-edge);border-radius:11px;padding:11px 12px;text-align:center;position:relative;}
+  .flow-node .fi{font-size:22px;margin-bottom:5px;}
+  .flow-node .ft{font-size:11px;font-weight:700;color:var(--navy);line-height:1.25;}
+  .flow-node .fd{font-size:9.5px;color:var(--ink-soft);margin-top:3px;line-height:1.3;}
+  .flow-arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:20px;padding:0 6px;flex-shrink:0;}
+
+  @media(max-width:760px){
+    .sheet{padding:24px 22px 44px;}
+    .face.back .sheet{padding-left:26px;}
+    .cols,.cols-3{grid-template-columns:1fr;}
+    .p-lead{max-width:100%;}
+    .role-hero{flex-direction:row;}
+  }
+  @media print{
+    body{background:#fff;}
+    .topbar,.controls,.dots,.hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo"><img id="topbar-logo-img" alt="Logo Kabupaten Buton"/></div>
+    <div class="topbar-txt">
+      <div class="t1">Inspektorat Kabupaten Buton</div>
+      <div class="t2">Panduan Pengguna SRTL</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="tb-btn" onclick="jumpTo(1)">📖 Daftar Isi</button>
+    <button class="tb-btn" onclick="window.print()">🖨️ Cetak</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="book" id="book"><!-- pages injected by JS --></div>
+</div>
+
+<div class="controls">
+  <button class="nav-btn" id="prevBtn" onclick="prev()" aria-label="Sebelumnya">‹</button>
+  <div class="progress">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-txt" id="ptxt">Sampul</div>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="next()" aria-label="Berikutnya">›</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="hint">Gunakan <kbd>←</kbd> <kbd>→</kbd> atau klik tepi halaman untuk membalik · Klik titik untuk lompat</div>
+
+<script>
+/* ============================================================
+   PANDUAN PENGGUNA SRTL — FLIPBOOK ENGINE & CONTENT
+   Sistem Rekapitulasi Tindak Lanjut — Inspektorat Kab. Buton
+   ============================================================ */
+
+/* Each entry = ONE printed sheet (one face of a leaf).
+   The engine pairs them into physical leaves (front/back). */
+
+const SHEETS = [];
+
+/* Logo resmi Kabupaten Buton (tertanam sebagai base64) */
+const LOGO = 'data:image/jpeg;base64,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';
+
+
+/* ---------- helper builders ---------- */
+function foot(label){ return `<div class="pg-foot"><span class="deco"></span>${label}<span class="deco"></span></div>`; }
+
+/* =========================================================
+   0. COVER
+   ========================================================= */
+SHEETS.push({ type:'cover', html:`
+  <div class="sheet" style="padding:0;align-items:center;justify-content:center;text-align:center;">
+    <div class="cover-seal"><img src="${LOGO}" alt="Logo Kabupaten Buton"/></div>
+    <div class="cover-kicker">Inspektorat Kabupaten Buton</div>
+    <h1 class="cover-title">Panduan Pengguna<br><span class="acc">SRTL</span></h1>
+    <p class="cover-sub">Buku panduan lengkap & interaktif untuk Sistem Rekapitulasi Tindak Lanjut Hasil Pemeriksaan — mengenal setiap peran (role), hak aksesnya, dan cara menggunakannya.</p>
+    <div class="cover-sys">
+      <span class="badge">SISTEM REKAPITULASI TINDAK LANJUT</span>
+      <span class="name">5 Peran Pengguna · Termasuk Pegawai Inspektorat & Tim TLHP</span>
+    </div>
+  </div>
+  <div class="cover-edition">Edisi Lengkap · Revisi 2026</div>
+`, label:'Sampul'});
+
+/* =========================================================
+   1. DAFTAR ISI
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Navigasi Buku</div>
+    <h2 class="p-title">Daftar Isi</h2>
+    <p class="p-lead">Ketuk salah satu bagian untuk langsung melompat ke halaman yang dituju.</p>
+    <div class="toc-item" onclick="jumpTo(2)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#1C4E80,#13314F)">🧭</div>
+      <div class="toc-meta"><div class="tt">Pengantar & Peta Peran</div><div class="ts">Apa itu SRTL dan 5 peran di dalamnya</div></div>
+      <div class="toc-pg">02</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(4)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#2E6DA4,#1C4E80)">🏛️</div>
+      <div class="toc-meta"><div class="tt">Peran 1 — OPD</div><div class="ts">Organisasi Perangkat Daerah</div></div>
+      <div class="toc-pg">04</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(6)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#B8860B,#D4A017)">👤</div>
+      <div class="toc-meta"><div class="tt">Peran 2 — PJ</div><div class="ts">Pihak Bertanggung Jawab</div></div>
+      <div class="toc-pg">06</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(8)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#374E66,#1C4E80)">🪪</div>
+      <div class="toc-meta"><div class="tt">Peran 3 — Pegawai Inspektorat</div><div class="ts">Tim Pemeriksa · mode lihat data</div></div>
+      <div class="toc-pg">08</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(10)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#1B6B3A,#23873E)">🛡️</div>
+      <div class="toc-meta"><div class="tt">Peran 4 — Tim TLHP</div><div class="ts">Role khusus dalam Pegawai · monitoring TL</div></div>
+      <div class="toc-pg">10</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(13)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#5E35B1,#7E57C2)">⚙️</div>
+      <div class="toc-meta"><div class="tt">Peran 5 — Administrator</div><div class="ts">Akses penuh & manajemen sistem</div></div>
+      <div class="toc-pg">13</div>
+    </div>
+    <div class="toc-item" onclick="jumpTo(15)">
+      <div class="toc-ic" style="background:linear-gradient(135deg,#00695C,#00897B)">📊</div>
+      <div class="toc-meta"><div class="tt">Perbandingan & Tanya-Jawab</div><div class="ts">Matriks hak akses semua peran + FAQ</div></div>
+      <div class="toc-pg">15</div>
+    </div>
+  </div>
+  ${foot('Daftar Isi')}
+`, label:'Daftar Isi'});
+
+/* =========================================================
+   2-3. PENGANTAR & PETA PERAN
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Pengantar</div>
+    <h2 class="p-title">Apa itu SRTL?</h2>
+    <hr class="rule"/>
+    <p style="font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:14px;">
+      <b>SRTL (Sistem Rekapitulasi Tindak Lanjut)</b> adalah aplikasi milik Inspektorat Kabupaten Buton untuk mencatat,
+      memantau, dan memverifikasi <b>tindak lanjut atas temuan hasil pemeriksaan (LHP)</b>. Sistem menampung data temuan
+      administratif maupun kerugian negara, beserta proses penyelesaiannya hingga tuntas.
+    </p>
+    <div class="callout info"><span class="ci">💡</span><div>Setiap pengguna masuk lewat <b>satu halaman login</b> yang sama, lalu memilih <b>tab peran</b>. Apa yang Anda lihat dan dapat lakukan ditentukan oleh peran tersebut.</div></div>
+    <div class="cols-3" style="margin-top:6px;">
+      <div class="ministat"><div class="v" style="color:var(--navy-2)">5</div><div class="l">Peran Pengguna</div></div>
+      <div class="ministat"><div class="v" style="color:var(--gold)">4</div><div class="l">Tab Login</div></div>
+      <div class="ministat"><div class="v" style="color:var(--green)">3</div><div class="l">Peran Internal Inspektorat</div></div>
+    </div>
+    <div class="callout warn" style="margin-top:13px;"><span class="ci">🧭</span><div><b>Cakupan panduan:</b> Buku ini menjelaskan kelima peran secara lengkap — termasuk <b>Pegawai Inspektorat</b> dan peran khusus di dalamnya, yaitu <b>Tim TLHP</b> — beserta hak akses dan cara penggunaannya.</div></div>
+  </div>
+  ${foot('Pengantar · Halaman 02')}
+`, label:'Pengantar'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Peta Peran</div>
+    <h2 class="p-title">Lima Peran, Satu Sistem</h2>
+    <p class="p-lead">Tiga peran internal Inspektorat dan dua peran eksternal (objek pemeriksaan). Berikut gambaran cepatnya.</p>
+    <div class="panel" style="border-left:4px solid var(--navy-2)">
+      <div class="panel-h"><span class="dot" style="background:var(--navy-2)"></span>🏛️ OPD — Organisasi Perangkat Daerah</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5">Objek yang diperiksa. Melihat temuan miliknya, men-submit tindak lanjut, dan mengunggah bukti dukung.</div>
+    </div>
+    <div class="panel" style="border-left:4px solid var(--gold)">
+      <div class="panel-h"><span class="dot" style="background:var(--gold)"></span>👤 PJ — Pihak Bertanggung Jawab</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5">Individu yang ditetapkan bertanggung jawab atas temuan tertentu. Submit TL & unggah bukti untuk temuannya sendiri.</div>
+    </div>
+    <div class="panel" style="border-left:4px solid var(--navy);background:#f7faff">
+      <div class="panel-h"><span class="dot" style="background:#374E66"></span>🪪 Pegawai Inspektorat</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5">Pegawai internal/anggota tim pemeriksa. <b>Mode hanya-lihat</b> atas temuan yang ia ikuti pemeriksaannya.</div>
+    </div>
+    <div class="panel" style="border-left:4px solid var(--green);background:#f4fbf6">
+      <div class="panel-h"><span class="dot" style="background:var(--green)"></span>🛡️ Tim TLHP <span class="role-chip" style="background:var(--green-soft);color:var(--green);margin-left:6px">KHUSUS</span></div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5"><b>Peran khusus di dalam Pegawai.</b> Login lewat tab Pegawai, namun mendapat hak melihat <b>seluruh rekap</b> + verifikasi & update status TL.</div>
+    </div>
+    <div class="panel" style="border-left:4px solid var(--purple)">
+      <div class="panel-h"><span class="dot" style="background:var(--purple)"></span>⚙️ Administrator</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5">Akses penuh: input pemeriksaan, manajemen OPD/PJ/Staff, dan seluruh fitur sistem.</div>
+    </div>
+  </div>
+  ${foot('Peta Peran · Halaman 03')}
+`, label:'Peta Peran'});
+
+/* =========================================================
+   4-5. OPD
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="role-hero">
+      <div class="role-emblem" style="background:linear-gradient(135deg,#2E6DA4,#1C4E80)">🏛️</div>
+      <div class="role-tagwrap">
+        <span class="role-chip" style="background:#EAF2FB;color:var(--navy-2)">PERAN 1 · EKSTERNAL</span>
+        <h2 class="p-title" style="margin-bottom:2px">OPD</h2>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Organisasi Perangkat Daerah</div>
+      </div>
+    </div>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.65;color:var(--ink);margin-bottom:13px;">
+      OPD adalah <b>objek pemeriksaan</b> — dinas, badan, kecamatan, sekolah, puskesmas/RSUD, kelurahan, atau desa yang diperiksa Inspektorat.
+      Lewat akun OPD, instansi dapat memantau temuannya sendiri dan menindaklanjutinya.
+    </p>
+    <dl class="kv">
+      <dt>Cara masuk</dt><dd>Tab <span class="badge-inline">OPD</span> → pilih nama OPD → password</dd>
+      <dt>Identitas</dt><dd>Nama OPD (dipilih dari daftar)</dd>
+      <dt>Halaman utama</dt><dd>Dialihkan otomatis ke <b>Rekapitulasi</b> (terfilter OPD-nya)</dd>
+      <dt>Cakupan data</dt><dd>Hanya temuan milik OPD tersebut</dd>
+    </dl>
+    <div class="callout note"><span class="ci">📁</span><div>Akun OPD dibuat & dikelola oleh Administrator di menu <b>Manajemen OPD</b>. Password diberikan oleh Inspektorat.</div></div>
+    <div class="panel">
+      <div class="panel-h"><span class="dot" style="background:var(--navy-2)"></span>Yang khas dari OPD</div>
+      <ul class="feat can">
+        <li>Punya <b>Dashboard OPD</b> sendiri berisi tenggat (deadline) tindak lanjut.</li>
+        <li>Menu <b>History</b> untuk melihat riwayat aktivitas.</li>
+      </ul>
+    </div>
+  </div>
+  ${foot('Peran OPD · Halaman 04')}
+`, label:'OPD'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">OPD · Detail</div>
+    <h2 class="p-title" style="font-size:25px">Hak Akses & Alur Kerja</h2>
+    <hr class="rule"/>
+    <div class="cols">
+      <div>
+        <div class="panel" style="margin-bottom:11px;">
+          <div class="panel-h"><span class="dot" style="background:var(--green)"></span>Dapat Dilakukan</div>
+          <ul class="feat can">
+            <li>Melihat <b>seluruh temuan</b> untuk OPD-nya.</li>
+            <li><b>Submit Tindak Lanjut</b> (angsuran, pelunasan, penghapusan, keterangan).</li>
+            <li><b>Upload bukti dukung</b> ke Google Drive.</li>
+            <li>Memantau status & sisa saldo kerugian negara.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:11px;">
+          <div class="panel-h"><span class="dot" style="background:var(--red)"></span>Tidak Dapat Dilakukan</div>
+          <ul class="feat cant">
+            <li>Menginput / mengubah data pemeriksaan.</li>
+            <li><b>Memverifikasi</b> tindak lanjut.</li>
+            <li>Melihat temuan OPD lain.</li>
+            <li>Mengelola pengguna.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="callout good"><span class="ci">✅</span><div>TL yang di-submit OPD <b>masuk antrian verifikasi</b> Tim TLHP/Admin. Status temuan baru berubah setelah disetujui.</div></div>
+    <div class="panel-h" style="margin:6px 0 9px">Alur singkat OPD</div>
+    <div class="steps">
+      <div class="step"><b>Login</b> via tab OPD, pilih nama instansi & masukkan password.</div>
+      <div class="step"><b>Buka temuan</b> di Rekapitulasi, klik tombol <b>📝 Submit TL</b>.</div>
+      <div class="step gold"><b>Unggah bukti</b> dukung lalu kirim — menunggu verifikasi.</div>
+    </div>
+  </div>
+  ${foot('Peran OPD · Halaman 05')}
+`, label:'OPD — Detail'});
+
+/* =========================================================
+   6-7. PJ
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="role-hero">
+      <div class="role-emblem" style="background:linear-gradient(135deg,#B8860B,#D4A017)">👤</div>
+      <div class="role-tagwrap">
+        <span class="role-chip" style="background:#FBF1D4;color:#8a6608">PERAN 2 · EKSTERNAL</span>
+        <h2 class="p-title" style="margin-bottom:2px">PJ</h2>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Pihak Bertanggung Jawab</div>
+      </div>
+    </div>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.65;color:var(--ink);margin-bottom:13px;">
+      PJ adalah <b>individu</b> (misalnya bendahara, kepala bagian, direktur) yang secara resmi ditetapkan
+      bertanggung jawab atas satu atau beberapa temuan. Akun PJ memungkinkan yang bersangkutan menindaklanjuti
+      temuannya secara personal.
+    </p>
+    <dl class="kv">
+      <dt>Cara masuk</dt><dd>Tab <span class="badge-inline">PJ</span> → NIP/username → password</dd>
+      <dt>Identitas</dt><dd>NIP atau username PJ</dd>
+      <dt>Halaman utama</dt><dd>Rekapitulasi (hanya temuan miliknya)</dd>
+      <dt>Cakupan data</dt><dd>Temuan yang PJ-nya = dirinya</dd>
+    </dl>
+    <div class="callout info"><span class="ci">🔑</span><div>Username &amp; password PJ <b>diberikan oleh Inspektorat</b>. Akun PJ dibangun otomatis dari daftar pihak bertanggung jawab pada tiap temuan.</div></div>
+    <div class="panel">
+      <div class="panel-h"><span class="dot" style="background:var(--gold)"></span>Perbedaan dengan OPD</div>
+      <div style="font-size:12px;color:var(--ink-soft);line-height:1.5">OPD melihat data <b>se-instansi</b>; PJ melihat data <b>per-orang</b> — hanya temuan yang ditetapkan kepada dirinya, lintas instansi sekalipun.</div>
+    </div>
+  </div>
+  ${foot('Peran PJ · Halaman 06')}
+`, label:'PJ'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">PJ · Detail</div>
+    <h2 class="p-title" style="font-size:25px">Hak Akses & Alur Kerja</h2>
+    <hr class="rule"/>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-h"><span class="dot" style="background:var(--green)"></span>Dapat Dilakukan</div>
+        <ul class="feat can">
+          <li>Melihat <b>temuan yang ditetapkan</b> kepadanya.</li>
+          <li><b>📝 Submit TL Saya</b> — input tindak lanjut.</li>
+          <li><b>📎 Upload Bukti Saya</b> ke Google Drive.</li>
+          <li>Memantau nilai disetor & sisa kewajiban.</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-h"><span class="dot" style="background:var(--red)"></span>Tidak Dapat Dilakukan</div>
+        <ul class="feat cant">
+          <li>Melihat temuan milik PJ lain.</li>
+          <li>Memverifikasi tindak lanjut.</li>
+          <li>Menginput pemeriksaan baru.</li>
+          <li>Mengubah penetapan tanggung jawab.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn" style="margin-top:13px;"><span class="ci">💰</span><div>Untuk temuan <b>Kerugian Negara</b>, PJ dapat mencatat <b>angsuran bertahap</b> — submit lebih dari satu kali sesuai cicilan yang dibayarkan.</div></div>
+    <div class="panel-h" style="margin:6px 0 9px">Alur singkat PJ</div>
+    <div class="steps">
+      <div class="step"><b>Login</b> via tab PJ dengan NIP/username & password dari Inspektorat.</div>
+      <div class="step"><b>Pilih temuan</b> Anda, tekan <b>📝 Submit TL Saya</b>, isi uraian & nilai setoran.</div>
+      <div class="step gold"><b>Unggah bukti</b> (SSP/SK/surat) lalu kirim untuk diverifikasi.</div>
+    </div>
+  </div>
+  ${foot('Peran PJ · Halaman 07')}
+`, label:'PJ — Detail'});
+
+/* =========================================================
+   8-9. PEGAWAI INSPEKTORAT
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="role-hero">
+      <div class="role-emblem" style="background:linear-gradient(135deg,#374E66,#1C4E80)">🪪</div>
+      <div class="role-tagwrap">
+        <span class="role-chip" style="background:var(--green-soft);color:var(--green)">PERAN 3 · INTERNAL</span>
+        <h2 class="p-title" style="margin-bottom:2px">Pegawai Inspektorat</h2>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Anggota Tim Pemeriksa</div>
+      </div>
+    </div>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.65;color:var(--ink);margin-bottom:12px;">
+      Pegawai Inspektorat adalah pegawai internal yang terlibat
+      dalam pemeriksaan sebagai <b>Tim Pemeriksa</b>. Akun ini memberi mereka jendela <b>hanya-lihat</b> ke temuan-temuan
+      yang mereka ikut periksa — tanpa kewenangan mengubah data.
+    </p>
+    <div class="login-mock">
+      <div class="login-tabs">
+        <div class="login-tab">OPD</div>
+        <div class="login-tab">PJ</div>
+        <div class="login-tab on">🪪 Pegawai</div>
+        <div class="login-tab">Staff</div>
+      </div>
+      <div class="login-field"><label>NIP</label><div class="inp"><span>Masukkan NIP Anda</span><span>🔢</span></div></div>
+      <div class="login-field"><label>Password</label><div class="inp"><span>••••••••••</span><span>👁</span></div></div>
+      <div class="login-go">MASUK</div>
+    </div>
+    <div class="callout warn"><span class="ci">🔐</span><div><b>Password default = NIP Anda.</b> Setelah login dapat diubah di menu <b>Pengaturan Akun</b>.</div></div>
+  </div>
+  ${foot('Pegawai Inspektorat · Halaman 08')}
+`, label:'Pegawai'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Pegawai · Detail</div>
+    <h2 class="p-title" style="font-size:25px">Mode "Hanya Lihat"</h2>
+    <hr class="rule"/>
+    <dl class="kv">
+      <dt>Cara masuk</dt><dd>Tab <span class="badge-inline">🪪 Pegawai</span> → NIP → password (default NIP)</dd>
+      <dt>Halaman utama</dt><dd>Rekapitulasi (terfilter)</dd>
+      <dt>Cakupan data</dt><dd>Hanya temuan tempat namanya ada di <b>Tim Pemeriksa</b></dd>
+    </dl>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-h"><span class="dot" style="background:var(--green)"></span>Dapat Dilakukan</div>
+        <ul class="feat can">
+          <li>Melihat <b>detail temuan</b> pemeriksaan yang ia ikuti.</li>
+          <li>Memantau status tindak lanjut tiap temuan.</li>
+          <li>Mengubah password di Pengaturan Akun.</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-h"><span class="dot" style="background:var(--red)"></span>Tidak Dapat Dilakukan</div>
+        <ul class="feat cant">
+          <li><b>Mengubah/verifikasi</b> status tindak lanjut.</li>
+          <li>Mengedit data pemeriksaan.</li>
+          <li>Melihat temuan di luar tim-nya.</li>
+          <li>Menginput pemeriksaan baru.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout note" style="margin-top:12px"><span class="ci">ℹ️</span><div><b>Mode Hanya Lihat:</b> Pegawai dapat menelaah seluruh detail temuan yang diikuti, namun pembaruan status TL dilakukan oleh <b>Tim TLHP</b> atau <b>Administrator</b>.</div></div>
+    <div class="callout info"><span class="ci">🔎</span><div>Sistem mencocokkan pegawai berdasarkan <b>NIP</b> (atau nama) terhadap daftar Tim Pemeriksa di tiap LHP, lalu menampilkan hanya temuan yang relevan.</div></div>
+  </div>
+  ${foot('Pegawai Inspektorat · Halaman 09')}
+`, label:'Pegawai — Detail'});
+
+/* =========================================================
+   10-12. TIM TLHP (KHUSUS) — 3 sheets
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="role-hero">
+      <div class="role-emblem" style="background:linear-gradient(135deg,#1B6B3A,#23873E)">🛡️</div>
+      <div class="role-tagwrap">
+        <span class="role-chip" style="background:var(--green-soft);color:var(--green)">PERAN 4 · KHUSUS</span>
+        <h2 class="p-title" style="margin-bottom:2px">Tim TLHP</h2>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Tim Monitoring Tindak Lanjut Hasil Pemeriksaan</div>
+      </div>
+    </div>
+    <hr class="rule"/>
+    <div class="tlhp-box">
+      <span class="tag">KONSEP KUNCI</span>
+      <p style="font-size:12.5px;line-height:1.65;color:var(--ink);margin-top:4px;">
+        Tim TLHP <b>bukan tab login tersendiri</b>. Anggotanya tetap <b>login lewat tab "🪪 Pegawai"</b> menggunakan NIP.
+        Bedanya: bila NIP terdaftar dalam <b>daftar khusus Tim TLHP</b>, sistem otomatis menaikkan hak aksesnya —
+        dari "Pegawai biasa (hanya lihat)" menjadi <b>"Tim TLHP (monitoring penuh)"</b>.
+      </p>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><div class="fi">🪪</div><div class="ft">Login tab Pegawai</div><div class="fd">Masukkan NIP + password</div></div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-node"><div class="fi">🔍</div><div class="ft">Sistem cek NIP</div><div class="fd">Ada di daftar TLHP?</div></div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-node" style="border-color:var(--green);background:#f0faf3"><div class="fi">🛡️</div><div class="ft">Role: Tim TLHP</div><div class="fd">Hak monitoring penuh</div></div>
+    </div>
+    <div class="callout good"><span class="ci">🎯</span><div>Jika NIP <b>tidak</b> ada di daftar khusus, pengguna tetap menjadi <b>Pegawai biasa</b>. Inilah mengapa Tim TLHP disebut <b>"peran khusus di dalam Pegawai"</b>.</div></div>
+  </div>
+  ${foot('Tim TLHP · Halaman 10')}
+`, label:'Tim TLHP'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Tim TLHP · Wewenang</div>
+    <h2 class="p-title" style="font-size:25px">Monitoring Penuh</h2>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:13px;">
+      Berbeda jauh dari Pegawai biasa, Tim TLHP memegang kendali pemantauan tindak lanjut untuk <b>seluruh</b> pemeriksaan.
+    </p>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0;border-left:4px solid var(--green)">
+        <div class="panel-h"><span class="dot" style="background:var(--green)"></span>Wewenang Tambahan</div>
+        <ul class="feat can">
+          <li>Melihat <b>SELURUH rekapitulasi</b> — tidak difilter per tim.</li>
+          <li><b>✅ Verifikasi</b> tindak lanjut yang di-submit OPD/PJ.</li>
+          <li><b>🔄 Update TL</b> — memperbarui status temuan.</li>
+          <li>Memproses antrian "menunggu verifikasi".</li>
+          <li>Mengirim notifikasi hasil verifikasi ke OPD.</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-bottom:0;border-left:4px solid var(--red)">
+        <div class="panel-h"><span class="dot" style="background:var(--red)"></span>Tetap Tidak Bisa</div>
+        <ul class="feat cant">
+          <li>Menginput LHP / pemeriksaan baru (khusus Admin).</li>
+          <li>Manajemen akun OPD, PJ, atau Staff.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:13px;"><span class="ci">🛡️</span><div><b>Mode Tim TLHP:</b> banner hijau khusus akan muncul saat login, menandai akses ke seluruh data. Gunakan tombol <b>✅ Verifikasi</b> dan <b>🔄 Update TL</b> pada tiap temuan.</div></div>
+  </div>
+  ${foot('Tim TLHP · Halaman 11')}
+`, label:'Tim TLHP — Wewenang'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Tim TLHP · Alur Verifikasi</div>
+    <h2 class="p-title" style="font-size:25px">Siklus Tindak Lanjut</h2>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.55;color:var(--ink);margin-bottom:12px;">Bagaimana sebuah tindak lanjut bergerak dari pengajuan hingga disahkan:</p>
+    <div class="vsteps">
+      <div class="vstep"><div class="vs-ic" style="background:#EAF2FB">📝</div><div class="vs-tx"><div class="vs-t">OPD / PJ submit TL</div><div class="vs-d">Mengisi uraian, nilai setoran, dan mengunggah bukti dukung.</div></div></div>
+      <div class="vstep"><div class="vs-ic" style="background:#FFF6E0">⏳</div><div class="vs-tx"><div class="vs-t">Masuk antrian verifikasi</div><div class="vs-d">Status sementara <i>menunggu</i> — badge muncul untuk Tim TLHP &amp; Admin.</div></div></div>
+      <div class="vstep"><div class="vs-ic" style="background:#E3F6EA">🛡️</div><div class="vs-tx"><div class="vs-t">Tim TLHP / Admin verifikasi</div><div class="vs-d">Menelaah bukti, lalu ✅ setujui atau 🔄 perbarui status.</div></div></div>
+      <div class="vstep last"><div class="vs-ic" style="background:#EAF2FB">🔔</div><div class="vs-tx"><div class="vs-t">Notifikasi &amp; status final</div><div class="vs-d">OPD/PJ menerima notifikasi; status temuan diperbarui (mis. <i>Selesai Ditindaklanjuti</i>).</div></div></div>
+    </div>
+    <div class="callout info"><span class="ci">👥</span><div>Hanya <b>Tim TLHP</b> dan <b>Administrator</b> yang berwenang memverifikasi. Bila Pegawai biasa mencoba, sistem menolak: <i>"Hanya Tim TLHP/Administrator yang bisa verifikasi"</i>.</div></div>
+  </div>
+  ${foot('Tim TLHP · Halaman 12')}
+`, label:'Tim TLHP — Alur'});
+
+/* =========================================================
+   13-14. ADMINISTRATOR
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="role-hero">
+      <div class="role-emblem" style="background:linear-gradient(135deg,#5E35B1,#7E57C2)">⚙️</div>
+      <div class="role-tagwrap">
+        <span class="role-chip" style="background:var(--purple-soft);color:var(--purple)">PERAN 5 · INTERNAL</span>
+        <h2 class="p-title" style="margin-bottom:2px">Administrator</h2>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Akses Penuh & Pengelola Sistem</div>
+      </div>
+    </div>
+    <hr class="rule"/>
+    <p style="font-size:12.5px;line-height:1.65;color:var(--ink);margin-bottom:12px;">
+      Administrator memegang kendali penuh atas SRTL. Login lewat tab <span class="badge-inline">Staff</span> dengan
+      username & password. Selain seluruh kemampuan Tim TLHP, Admin dapat menginput data dan mengelola semua akun.
+    </p>
+    <dl class="kv">
+      <dt>Cara masuk</dt><dd>Tab <span class="badge-inline">Staff</span> → username → password</dd>
+      <dt>Halaman utama</dt><dd>Dashboard penuh (semua menu terbuka)</dd>
+      <dt>Cakupan data</dt><dd>Seluruh data, tanpa filter</dd>
+    </dl>
+    <div class="cols-3">
+      <div class="ministat"><div class="v" style="color:var(--purple)">∞</div><div class="l">Akses Data</div></div>
+      <div class="ministat"><div class="v" style="color:var(--navy-2)">📝</div><div class="l">Input LHP</div></div>
+      <div class="ministat"><div class="v" style="color:var(--gold)">👥</div><div class="l">Kelola Akun</div></div>
+    </div>
+    <div class="callout warn"><span class="ci">⚠️</span><div>Karena kewenangannya luas, akun Administrator sebaiknya dibatasi hanya untuk personel terpercaya di Inspektorat.</div></div>
+  </div>
+  ${foot('Administrator · Halaman 13')}
+`, label:'Administrator'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Administrator · Detail</div>
+    <h2 class="p-title" style="font-size:25px">Kemampuan Penuh</h2>
+    <hr class="rule"/>
+    <div class="panel" style="border-left:4px solid var(--purple)">
+      <div class="panel-h"><span class="dot" style="background:var(--purple)"></span>Menu Eksklusif Admin</div>
+      <ul class="feat can">
+        <li><b>📝 Input Pemeriksaan</b> — membuat LHP, temuan, tim pemeriksa, & pihak bertanggung jawab.</li>
+        <li><b>👥 Manajemen OPD</b> — tambah/atur akun & password OPD.</li>
+        <li><b>👤 Manajemen PJ</b> — kelola akun pihak bertanggung jawab.</li>
+        <li><b>👥 Manajemen Pengguna Staff</b> — tambah Pegawai / Tim TLHP / Administrator.</li>
+      </ul>
+    </div>
+    <div class="panel" style="border-left:4px solid var(--green)">
+      <div class="panel-h"><span class="dot" style="background:var(--green)"></span>Plus Semua Wewenang Tim TLHP</div>
+      <ul class="feat can">
+        <li>Melihat seluruh rekapitulasi.</li>
+        <li>✅ Verifikasi & 🔄 Update tindak lanjut.</li>
+      </ul>
+    </div>
+    <div class="callout info"><span class="ci">🧩</span><div>Saat menambah pengguna staff, Admin memilih role: <b>Pegawai</b> (lihat temuan sendiri), <b>Tim TLHP</b> (lihat semua + verifikasi), atau <b>Administrator</b> (akses penuh).</div></div>
+  </div>
+  ${foot('Administrator · Halaman 14')}
+`, label:'Administrator — Detail'});
+
+/* =========================================================
+   15-16. PERBANDINGAN + FAQ
+   ========================================================= */
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Ringkasan</div>
+    <h2 class="p-title" style="font-size:25px">Matriks Hak Akses</h2>
+    <p class="p-lead" style="margin-bottom:13px">Bandingkan kelima peran dalam satu tampilan.</p>
+    <table class="cmp">
+      <thead><tr>
+        <th>Peran</th><th>Lihat Data</th><th>Submit TL</th><th>Verifikasi TL</th><th>Input LHP</th><th>Kelola Akun</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="role-c">🏛️ OPD</td><td>Se-instansi</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="role-c">👤 PJ</td><td>Per-orang</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="role-c">🪪 Pegawai</td><td>Tim-nya</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr style="background:#f0faf3"><td class="role-c">🛡️ Tim TLHP</td><td class="yes">Semua</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr style="background:#f7f3fc"><td class="role-c">⚙️ Admin</td><td class="yes">Semua</td><td class="partial">✓*</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+    <div class="callout note"><span class="ci">📌</span><div><b>Catatan:</b> "Submit TL" adalah aksi menindaklanjuti (OPD/PJ). Tim TLHP & Admin tidak men-<i>submit</i> melainkan <b>memverifikasi</b>. Pegawai biasa hanya melihat. <span style="white-space:nowrap">✓* = Admin dapat mengelola seluruh tahapan.</span></div></div>
+    <div class="cols" style="margin-top:4px">
+      <div class="panel" style="margin-bottom:0"><div class="panel-h"><span class="dot" style="background:var(--green)"></span>Internal Inspektorat</div><div style="font-size:11.5px;color:var(--ink-soft);line-height:1.5">Pegawai · Tim TLHP · Administrator</div></div>
+      <div class="panel" style="margin-bottom:0"><div class="panel-h"><span class="dot" style="background:var(--navy-2)"></span>Eksternal (objek)</div><div style="font-size:11.5px;color:var(--ink-soft);line-height:1.5">OPD · PJ</div></div>
+    </div>
+  </div>
+  ${foot('Matriks Hak Akses · Halaman 15')}
+`, label:'Perbandingan'});
+
+SHEETS.push({ html:`
+  <div class="sheet">
+    <div class="p-kicker">Tanya Jawab</div>
+    <h2 class="p-title" style="font-size:25px">FAQ Singkat</h2>
+    <hr class="rule"/>
+    <div class="panel" style="margin-bottom:10px"><div class="panel-h" style="margin-bottom:5px">❓ Saya pegawai Inspektorat, lewat tab mana saya login?</div><div style="font-size:12px;color:var(--ink-soft);line-height:1.55">Lewat tab <b>🪪 Pegawai</b> menggunakan <b>NIP</b>. Password default = NIP Anda.</div></div>
+    <div class="panel" style="margin-bottom:10px"><div class="panel-h" style="margin-bottom:5px">❓ Apa beda Pegawai biasa dan Tim TLHP?</div><div style="font-size:12px;color:var(--ink-soft);line-height:1.55">Keduanya login di tab yang sama. <b>Pegawai biasa</b> hanya melihat temuan tim-nya. <b>Tim TLHP</b> melihat <b>semua</b> rekap dan dapat <b>verifikasi & update</b> TL — otomatis jika NIP terdaftar khusus.</div></div>
+    <div class="panel" style="margin-bottom:10px"><div class="panel-h" style="margin-bottom:5px">❓ Mengapa saya tidak melihat tombol Verifikasi?</div><div style="font-size:12px;color:var(--ink-soft);line-height:1.55">Tombol ✅ Verifikasi & 🔄 Update TL hanya tampil untuk <b>Tim TLHP</b> dan <b>Administrator</b>.</div></div>
+    <div class="panel" style="margin-bottom:10px"><div class="panel-h" style="margin-bottom:5px">❓ Bagaimana mengubah password?</div><div style="font-size:12px;color:var(--ink-soft);line-height:1.55">Buka menu <b>⚙️ Pengaturan Akun</b> setelah login. Tersedia untuk semua peran.</div></div>
+    <div class="panel" style="margin-bottom:10px"><div class="panel-h" style="margin-bottom:5px">❓ Akun saya belum ada / lupa password?</div><div style="font-size:12px;color:var(--ink-soft);line-height:1.55">Hubungi <b>Administrator</b> Inspektorat. Akun OPD/PJ dikelola di Manajemen OPD/PJ; akun staff di Manajemen Pengguna.</div></div>
+    <div class="callout good"><span class="ci">🎓</span><div>Anda telah menuntaskan panduan SRTL. Gunakan <b>Daftar Isi</b> kapan saja untuk meninjau kembali peran tertentu.</div></div>
+  </div>
+  ${foot('FAQ · Halaman 16')}
+`, label:'FAQ'});
+
+/* =========================================================
+   BACK COVER
+   ========================================================= */
+SHEETS.push({ type:'cover', html:`
+  <div class="sheet" style="padding:0;align-items:center;justify-content:center;text-align:center;">
+    <div class="cover-seal" style="animation:none"><img src="${LOGO}" alt="Logo Kabupaten Buton"/></div>
+    <div class="cover-kicker">Terima Kasih</div>
+    <h1 class="cover-title" style="font-size:clamp(26px,4.4vw,46px)">Selesai.</h1>
+    <p class="cover-sub">Panduan ini disusun untuk membantu seluruh pengguna SRTL memahami perannya masing-masing.</p>
+    <div class="cover-sys">
+      <span class="badge">INSPEKTORAT KABUPATEN BUTON</span>
+      <span class="name">Sistem Rekapitulasi Tindak Lanjut · 2026</span>
+    </div>
+  </div>
+`, label:'Sampul Belakang'});
+
+/* ============================================================
+   ENGINE — single-sheet-per-leaf flipbook
+   FRONT of leaf i = sheet i. BACK of leaf i = sheet i+1 (so the
+   underside already carries the next page during the turn).
+   A leaf is "flipped" once we've moved past it. The leaf currently
+   being read is the top-most un-flipped leaf.
+   ============================================================ */
+const book = document.getElementById('book');
+const dotsWrap = document.getElementById('dots');
+const pfill = document.getElementById('pfill');
+const ptxt = document.getElementById('ptxt');
+
+const N = SHEETS.length;
+let current = 0;
+const leaves = [];
+
+SHEETS.forEach((s,i)=>{
+  const leaf = document.createElement('div');
+  leaf.className = 'page';
+
+  const frontFace = document.createElement('div');
+  frontFace.className = 'face front' + (s.type==='cover' ? ' cover' : '');
+  frontFace.innerHTML = s.html;
+
+  const nextS = SHEETS[i+1];
+  const backFace = document.createElement('div');
+  backFace.className = 'face back' + (nextS && nextS.type==='cover' ? ' cover' : '');
+  backFace.innerHTML = nextS ? nextS.html : '<div class="sheet"></div>';
+
+  leaf.appendChild(frontFace);
+  leaf.appendChild(backFace);
+  book.appendChild(leaf);
+  leaves.push(leaf);
+});
+
+/* dots = one per sheet */
+SHEETS.forEach((s,i)=>{
+  const d = document.createElement('button');
+  d.className = 'dot';
+  d.title = s.label || ('Halaman '+i);
+  d.onclick = ()=> jumpTo(i);
+  dotsWrap.appendChild(d);
+});
+const dots = [...dotsWrap.children];
+
+function render(){
+  applyHeight();
+  leaves.forEach((leaf,i)=>{
+    const flip = i < current;                 // leaves before current are turned
+    leaf.classList.toggle('flipped', flip);
+    // Turned leaves ascend on the left; un-turned leaves descend on the right,
+    // so the current (top un-turned) leaf always sits highest in its pile.
+    leaf.style.zIndex = flip ? (i + 1) : (N - i + 1);
+  });
+  dots.forEach((d,i)=> d.classList.toggle('active', i===current));
+  const pct = N>1 ? (current/(N-1))*100 : 0;
+  pfill.style.width = pct + '%';
+  ptxt.textContent = SHEETS[current]?.label || ('Halaman '+current);
+  document.getElementById('prevBtn').disabled = current===0;
+  document.getElementById('nextBtn').disabled = current===N-1;
+}
+
+/* ---- Auto-fit: measure each page's natural height; the book adopts the
+        height of whichever page is currently shown (short pages stay short,
+        tall pages get the room they need — nothing is ever clipped). ---- */
+let SHEET_H = [];           // measured height per sheet at current width
+
+function measureSheets(){
+  const width = book.clientWidth;
+  if(!width) return;
+  const isNarrow = window.matchMedia('(max-width:760px)').matches;
+  const padH = isNarrow ? 44 : 92;     // .sheet left+right padding
+  const padV = isNarrow ? (24+44) : (36+50);
+  const footRoom = 30;
+  const safety = isNarrow ? 60 : 22;    // absorb wrap/margin differences; mobile needs more
+
+  const meas = document.createElement('div');
+  meas.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;width:'+width+'px;';
+  document.body.appendChild(meas);
+
+  SHEET_H = SHEETS.map(s=>{
+    const cell = document.createElement('div');
+    cell.innerHTML = s.html;
+    const inner = cell.querySelector('.sheet');
+    let h;
+    if(inner){
+      inner.style.position='static'; inner.style.inset='auto';
+      inner.style.width=(width-padH)+'px'; inner.style.padding='0'; inner.style.display='block';
+      const f = inner.querySelector('.pg-foot'); if(f) f.remove();
+      meas.appendChild(cell);
+      h = inner.scrollHeight + footRoom + padV;
+    } else {
+      meas.appendChild(cell);
+      h = cell.scrollHeight + footRoom + padV;
+    }
+    meas.removeChild(cell);
+    return Math.max(Math.ceil(h) + safety, 520);
+  });
+  document.body.removeChild(meas);
+}
+
+function applyHeight(){
+  const h = SHEET_H[current] || 620;
+  document.documentElement.style.setProperty('--book-h', h + 'px');
+}
+
+
+function next(){ if(current < N-1){ current++; render(); } }
+function prev(){ if(current > 0){ current--; render(); } }
+function jumpTo(i){ if(i>=0 && i<N){ current=i; render(); } }
+
+/* Expose navigation to inline onclick handlers (global scope) */
+window.next = next;
+window.prev = prev;
+window.jumpTo = jumpTo;
+
+/* keyboard */
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); next(); }
+  if(e.key==='ArrowLeft' ||e.key==='PageUp'){ e.preventDefault(); prev(); }
+  if(e.key==='Home'){ jumpTo(0); }
+  if(e.key==='End'){ jumpTo(N-1); }
+});
+
+/* click left/right edge of book to flip */
+book.addEventListener('click', e=>{
+  const r = book.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  // ignore clicks on interactive items
+  if(e.target.closest('.toc-item, button, a, .login-go')) return;
+  if(x > r.width*0.62) next();
+  else if(x < r.width*0.38) prev();
+});
+
+/* swipe (mobile) */
+let tx=0;
+book.addEventListener('touchstart', e=>{ tx = e.changedTouches[0].clientX; }, {passive:true});
+book.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx) > 45){ dx<0 ? next() : prev(); }
+}, {passive:true});
+
+/* fit on load (after fonts settle) + on resize */
+let rt;
+window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(()=>{ measureSheets(); render(); }, 150); });
+
+/* sisipkan logo Kabupaten Buton ke header */
+const _hl = document.getElementById('topbar-logo-img');
+if(_hl) _hl.src = LOGO;
+
+measureSheets();
+render();
+
+// re-measure once fonts are ready (web fonts change line heights)
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ measureSheets(); render(); });
+}
+// safety re-measures shortly after load
+setTimeout(()=>{ measureSheets(); render(); }, 400);
+setTimeout(()=>{ measureSheets(); render(); }, 1200);
+
+</script>
+</body>
+</html>
